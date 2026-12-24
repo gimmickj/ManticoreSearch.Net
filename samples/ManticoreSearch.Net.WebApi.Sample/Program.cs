@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Microsoft.Extensions.Http.Resilience;
 using Manticore;
 using Manticore.Search;
+using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,7 +11,11 @@ builder.Services.AddManticore(new ManticoreOptions
 {
     Url = "http://127.0.0.1:9308",
     ApiKey = "admin:LocalTest#2026"
-});
+}).AddResilienceHandler("manticore", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
+{
+    MaxRetryAttempts = 3,
+    Delay = TimeSpan.FromMilliseconds(200)
+}));
 
 var app = builder.Build();
 

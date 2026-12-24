@@ -5,6 +5,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <ProjectReference Include="..\..\src\ManticoreSearch.Net\ManticoreSearch.Net.csproj" />
   </ItemGroup>
 
