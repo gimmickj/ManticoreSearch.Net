@@ -178,7 +178,7 @@ Retries are driven by HTTP status codes (e.g. 503/504); an HTTP 200 response who
 
 ### Authentication
 
-Manticore's HTTP API has no authentication by default (`auth = 0`). With `auth = 1`, set `ManticoreOptions.ApiKey` to `"user:password"` (HTTP Basic) or a Bearer token from `POST /token`. The sample hard-codes the local authenticated instance (`http://127.0.0.1:9308`, `admin:LocalTest#2026`, an account with table/DDL permissions); edit `Url` and `ApiKey` in `samples/ManticoreSearch.Net.Sample/Program.cs` for your own server:
+Manticore's HTTP API has no authentication by default (`auth = 0`). With `auth = 1`, set `ManticoreOptions.ApiKey` to `"user:password"` (HTTP Basic) or a Bearer token from `POST /token`. The samples hard-code the local authenticated instance (`http://127.0.0.1:9308`, `admin:LocalTest#2026`, an account with table/DDL permissions); edit `Url` and `ApiKey` in `samples/ManticoreSearch.Net.Sample/Program.cs` or `samples/ManticoreSearch.Net.WebApi.Sample/Program.cs` for your own server:
 
 ```csharp
 await using var client = new ManticoreClient(new ManticoreOptions
@@ -433,7 +433,6 @@ The base exception exposes `StatusCode`, `Error` (the raw JSON `error` field), `
 
 - **Two APIs, two official endpoints.** String conditions are never parsed on the client: they go to `/sql` where Manticore's own SQL parser handles them. Advanced JSON capabilities go to `/search` with structured parameters or `RawQuery`.
 - **No expression trees.** `Filter(x => x.Year >= 2000)` is deliberately absent; the mapping to Manticore's JSON query tree adds complexity without clarity.
-- **No node pool, automatic 503/504 retries, or logging framework.** Transport and retry policy are left to `HttpClient` / `IHttpClientFactory` so the client stays predictable and small.
 - **Pure client first, DI optional.** `new ManticoreClient(url)` needs no service container; `AddManticore` is a convenience layer, not a requirement.
 
 ## Build & Test
@@ -442,10 +441,13 @@ The base exception exposes `StatusCode`, `Error` (the raw JSON `error` field), `
 dotnet build ManticoreSearch.Net.slnx
 dotnet test ManticoreSearch.Net.slnx
 dotnet run --project samples/ManticoreSearch.Net.Sample
+dotnet run --project samples/ManticoreSearch.Net.WebApi.Sample
 dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.5.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
+`dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.5.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The console sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
+
+`samples/ManticoreSearch.Net.WebApi.Sample` is a minimal ASP.NET Core Web API using `AddManticore` + injected `IManticoreClient`. It bootstraps `webapi_movies` idempotently and exposes `GET /health`, `GET /movies/{id}`, `GET /search?q=&limit=&year=`, `POST /movies`, `PATCH /movies/{id}`, and `DELETE /movies/{id}`.
 
 ## License
 

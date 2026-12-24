@@ -178,7 +178,7 @@ services.AddManticore("http://127.0.0.1:9308")
 
 ### 认证
 
-Manticore 的 HTTP API 默认不启用认证（`auth = 0`）。开启 `auth = 1` 后，把 `ManticoreOptions.ApiKey` 设为 `"user:password"`（HTTP Basic）或 `POST /token` 签发的 Bearer token。Sample 直接写死了本地已开启认证的实例（`http://127.0.0.1:9308`、`admin:LocalTest#2026`，需要建表/DDL 权限账号）；连自己的服务时改 `samples/ManticoreSearch.Net.Sample/Program.cs` 里的 `Url` 与 `ApiKey`：
+Manticore 的 HTTP API 默认不启用认证（`auth = 0`）。开启 `auth = 1` 后，把 `ManticoreOptions.ApiKey` 设为 `"user:password"`（HTTP Basic）或 `POST /token` 签发的 Bearer token。两个 Sample 都直接写死了本地已开启认证的实例（`http://127.0.0.1:9308`、`admin:LocalTest#2026`，需要建表/DDL 权限账号）；连自己的服务时改 `samples/ManticoreSearch.Net.Sample/Program.cs` 或 `samples/ManticoreSearch.Net.WebApi.Sample/Program.cs` 里的 `Url` 与 `ApiKey`：
 
 ```csharp
 await using var client = new ManticoreClient(new ManticoreOptions
@@ -433,7 +433,6 @@ bool healthy = await client.HealthCheckAsync();
 
 - **两条入口，两个官方端点。** 字符串条件从不在客户端解析：交给 `/sql`，由 Manticore 自己的 SQL 解析器处理；高级 JSON 能力走 `/search`，使用结构化参数或 `RawQuery`。
 - **不做表达式树。** 刻意不提供 `Filter(x => x.Year >= 2000)`；映射到 Manticore 的 JSON 查询树只会增加复杂度，不会带来清晰度。
-- **不做节点池、自动 503/504 重试或日志框架。** 传输与重试策略交给 `HttpClient` / `IHttpClientFactory`，让客户端保持可预测且精简。
 - **纯客户端优先，DI 可选。** `new ManticoreClient(url)` 不需要服务容器；`AddManticore` 只是便利层，而非必需。
 
 ## 构建与测试
@@ -442,10 +441,13 @@ bool healthy = await client.HealthCheckAsync();
 dotnet build ManticoreSearch.Net.slnx
 dotnet test ManticoreSearch.Net.slnx
 dotnet run --project samples/ManticoreSearch.Net.Sample
+dotnet run --project samples/ManticoreSearch.Net.WebApi.Sample
 dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0-preview.5.nupkg` 和 `.snupkg`。Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
+`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0-preview.5.nupkg` 和 `.snupkg`。控制台 Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
+
+`samples/ManticoreSearch.Net.WebApi.Sample` 是最小 ASP.NET Core Web API，使用 `AddManticore` 并注入 `IManticoreClient`。启动时幂等初始化 `webapi_movies` 表，提供 `GET /health`、`GET /movies/{id}`、`GET /search?q=&limit=&year=`、`POST /movies`、`PATCH /movies/{id}` 与 `DELETE /movies/{id}`。
 
 ## 许可证
 
