@@ -19,6 +19,8 @@
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageTags>manticore;manticoresearch;search;client;sdk</PackageTags>
     <Description>Minimal, strongly-typed .NET client for Manticore Search HTTP JSON API.</Description>
-    <!-- Set RepositoryUrl and PackageProjectUrl to your repository before publishing to NuGet. -->
+    <PackageProjectUrl>https://gitee.com/ymjake/manticore-client</PackageProjectUrl>
+    <RepositoryUrl>https://gitee.com/ymjake/manticore-client</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
 </Project>
