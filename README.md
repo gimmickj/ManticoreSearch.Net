@@ -164,10 +164,14 @@ You may also pass your own `HttpClient` to `new ManticoreClient(httpClient, opti
 
 ### Authentication
 
-Manticore's HTTP API has no authentication by default (`auth = 0`). With `auth = 1`, set `ManticoreOptions.ApiKey` to `"user:password"` (HTTP Basic) or a Bearer token from `POST /token`. The sample runs directly against the local authenticated instance (and needs an account with table/DDL permissions); override `MANTICORE_URL` / `MANTICORE_API_KEY` for your own server:
+Manticore's HTTP API has no authentication by default (`auth = 0`). With `auth = 1`, set `ManticoreOptions.ApiKey` to `"user:password"` (HTTP Basic) or a Bearer token from `POST /token`. The sample hard-codes the local authenticated instance (`http://127.0.0.1:9308`, `admin:LocalTest#2026`, an account with table/DDL permissions); edit `Url` and `ApiKey` in `samples/ManticoreSearch.Net.Sample/Program.cs` for your own server:
 
-```bash
-MANTICORE_API_KEY='admin:strong-password' MANTICORE_URL='https://search.example.com:9443' dotnet run --project samples/ManticoreSearch.Net.Sample
+```csharp
+await using var client = new ManticoreClient(new ManticoreOptions
+{
+    Url    = "https://search.example.com:9443",
+    ApiKey = "admin:strong-password" // "user:password" sends HTTP Basic; anything else sends Bearer
+});
 ```
 
 ## Search
