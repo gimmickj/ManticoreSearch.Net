@@ -3,7 +3,7 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
-    <PackageId>Manticore.Client</PackageId>
+    <PackageId>ManticoreSearch.Net</PackageId>
   </PropertyGroup>
 
   <ItemGroup>

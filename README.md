@@ -1,14 +1,14 @@
-# Manticore.Client
+# ManticoreSearch.Net
 
 [English](README.md) | [简体中文](README.zh-CN.md)
 
 **A minimal, strongly-typed .NET client for [Manticore Search](https://manticoresearch.com/) — with no private query DSL.**
 
-[![NuGet](https://img.shields.io/nuget/vpre/Manticore.Client?style=flat-square&logo=nuget&color=004880)](https://www.nuget.org/packages/Manticore.Client)
+[![NuGet](https://img.shields.io/nuget/vpre/ManticoreSearch.Net?style=flat-square&logo=nuget&color=004880)](https://www.nuget.org/packages/ManticoreSearch.Net)
 [![.NET](https://img.shields.io/badge/.NET-10.0%20%7C%2011.0-512bd4?style=flat-square&logo=dotnet)](https://dotnet.microsoft.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE)
 
-`Manticore.Client` talks to Manticore's HTTP JSON endpoint (`9308`) and native `/sql` endpoint. It gives you two flat, declarative search entries that map 1:1 to Manticore's own APIs: string conditions go to official SQL, advanced JSON features go to `/search`. No expression-tree translation, no client-side filter parser, no hidden retry pool.
+`ManticoreSearch.Net` talks to Manticore's HTTP JSON endpoint (`9308`) and native `/sql` endpoint. It gives you two flat, declarative search entries that map 1:1 to Manticore's own APIs: string conditions go to official SQL, advanced JSON features go to `/search`. No expression-tree translation, no client-side filter parser, no hidden retry pool.
 
 ---
 
@@ -51,13 +51,13 @@
 ## Installation
 
 ```bash
-dotnet add package Manticore.Client --prerelease
+dotnet add package ManticoreSearch.Net --prerelease
 ```
 
 Or reference the project directly:
 
 ```bash
-dotnet add reference path/to/src/Manticore.Client/Manticore.Client.csproj
+dotnet add reference path/to/src/ManticoreSearch.Net/ManticoreSearch.Net.csproj
 ```
 
 Package version and metadata are centralized in `Directory.Build.props` (currently `1.0.0-preview.1`), and package versions are managed centrally in `Directory.Packages.props`.
@@ -70,7 +70,7 @@ Start a Manticore instance locally:
 docker run --rm --name manticore -p 9306:9306 -p 9308:9308 manticoresearch/manticore:32.1.3
 ```
 
-Full working program (also available in `Manticore.Client.Sample`):
+Full working program (also available in `ManticoreSearch.Net.Sample`):
 
 ```csharp
 using System.Text.Json.Serialization;
@@ -380,13 +380,13 @@ The base exception exposes `StatusCode`, `Error` (the raw JSON `error` field), `
 ## Build & Test
 
 ```bash
-dotnet build Manticore.Client.slnx
-dotnet test Manticore.Client.slnx
-dotnet run --project Manticore.Client.Sample
-dotnet pack src/Manticore.Client/Manticore.Client.csproj -c Release
+dotnet build ManticoreSearch.Net.slnx
+dotnet test ManticoreSearch.Net.slnx
+dotnet run --project src/ManticoreSearch.Net.Sample
+dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` produces `Manticore.Client.1.0.0-preview.1.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
+`dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.1.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
 
 ## License
 

@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Manticore.Client\Manticore.Client.csproj" />
+    <ProjectReference Include="..\ManticoreSearch.Net\ManticoreSearch.Net.csproj" />
   </ItemGroup>
 
 </Project>

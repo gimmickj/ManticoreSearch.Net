@@ -9,10 +9,10 @@
     <File Path="README.zh-CN.md" />
   </Folder>
   <Folder Name="/src/">
-    <Project Path="src/Manticore.Client/Manticore.Client.csproj" />
-    <Project Path="src/Manticore.Client.Sample/Manticore.Client.Sample.csproj" />
+    <Project Path="src/ManticoreSearch.Net/ManticoreSearch.Net.csproj" />
+    <Project Path="src/ManticoreSearch.Net.Sample/ManticoreSearch.Net.Sample.csproj" />
   </Folder>
   <Folder Name="/test/">
-    <Project Path="test/Manticore.Client.Tests/Manticore.Client.Tests.csproj" />
+    <Project Path="test/ManticoreSearch.Net.Tests/ManticoreSearch.Net.Tests.csproj" />
   </Folder>
 </Solution>

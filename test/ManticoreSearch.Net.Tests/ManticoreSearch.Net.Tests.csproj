@@ -6,7 +6,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Manticore.Client\Manticore.Client.csproj" />
+    <ProjectReference Include="..\..\src\ManticoreSearch.Net\ManticoreSearch.Net.csproj" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="xunit" />
     <PackageReference Include="xunit.runner.visualstudio" />

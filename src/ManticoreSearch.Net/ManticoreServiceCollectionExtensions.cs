@@ -21,7 +21,7 @@ public static class ManticoreServiceCollectionExtensions
         options.Validate();
 
         services.AddSingleton(options);
-        return services.AddHttpClient("Manticore.Client")
+        return services.AddHttpClient("ManticoreSearch.Net")
             .ConfigureHttpClient(http =>
             {
                 ManticoreClient.ConfigureHttpClient(http, options);
