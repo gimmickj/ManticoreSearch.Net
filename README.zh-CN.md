@@ -152,7 +152,7 @@ services.AddManticore("http://127.0.0.1:9308");
 services.AddManticore(new ManticoreOptions { Url = "...", ApiKey = "..." },
     http => http.Timeout = TimeSpan.FromSeconds(10));
 
-// 之后注入 IManticoreClient
+// 之后注入 IManticoreClient（也可注入 ManticoreClient）
 public sealed class SearchService(IManticoreClient client)
 {
     public Task<ManticoreResultSet<Movie>> FindAsync(string text)
@@ -160,7 +160,21 @@ public sealed class SearchService(IManticoreClient client)
 }
 ```
 
-如果直接使用 `IHttpClientFactory`，也可以把自建的 `HttpClient` 传给 `new ManticoreClient(httpClient, options)`。
+`AddManticore` 返回 `IHttpClientBuilder`，因此 `Microsoft.Extensions.Http.Resilience` 的重试/熔断策略可直接挂进 HTTP 管道（仅 DI 路径生效；`new ManticoreClient(url)` 自己创建 `HttpClient`）：
+
+```csharp
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
+
+services.AddManticore("http://127.0.0.1:9308")
+    .AddResilienceHandler("manticore", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
+    {
+        MaxRetryAttempts = 3,
+        Delay = TimeSpan.FromMilliseconds(200)
+    }));
+```
+
+重试依据 HTTP 状态码（如 503/504）触发；HTTP 200 但 JSON body 含 `error` 的响应不会重试。如果直接使用 `IHttpClientFactory`，也可以把自建的 `HttpClient` 传给 `new ManticoreClient(httpClient, options)`。
 
 ### 认证
 

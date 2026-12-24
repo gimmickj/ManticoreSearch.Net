@@ -152,7 +152,7 @@ services.AddManticore("http://127.0.0.1:9308");
 services.AddManticore(new ManticoreOptions { Url = "...", ApiKey = "..." },
     http => http.Timeout = TimeSpan.FromSeconds(10));
 
-// Later: inject IManticoreClient
+// Later: inject IManticoreClient (or ManticoreClient)
 public sealed class SearchService(IManticoreClient client)
 {
     public Task<ManticoreResultSet<Movie>> FindAsync(string text)
@@ -160,7 +160,21 @@ public sealed class SearchService(IManticoreClient client)
 }
 ```
 
-You may also pass your own `HttpClient` to `new ManticoreClient(httpClient, options)` when using `IHttpClientFactory` directly.
+`AddManticore` returns an `IHttpClientBuilder`, so resilience strategies from `Microsoft.Extensions.Http.Resilience` plug directly into the HTTP pipeline (DI path only; `new ManticoreClient(url)` creates its own `HttpClient`):
+
+```csharp
+using Microsoft.Extensions.Http.Resilience;
+using Polly;
+
+services.AddManticore("http://127.0.0.1:9308")
+    .AddResilienceHandler("manticore", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
+    {
+        MaxRetryAttempts = 3,
+        Delay = TimeSpan.FromMilliseconds(200)
+    }));
+```
+
+Retries are driven by HTTP status codes (e.g. 503/504); an HTTP 200 response whose JSON body contains an `error` is not retried. You may also pass your own `HttpClient` to `new ManticoreClient(httpClient, options)` when using `IHttpClientFactory` directly.
 
 ### Authentication
 

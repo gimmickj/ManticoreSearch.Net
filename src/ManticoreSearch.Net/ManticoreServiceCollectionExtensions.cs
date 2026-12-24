@@ -21,7 +21,7 @@ public static class ManticoreServiceCollectionExtensions
         options.Validate();
 
         services.AddSingleton(options);
-        return services.AddHttpClient("ManticoreSearch.Net")
+        var builder = services.AddHttpClient("ManticoreSearch.Net")
             .ConfigureHttpClient(http =>
             {
                 ManticoreClient.ConfigureHttpClient(http, options);
@@ -35,6 +35,9 @@ public static class ManticoreServiceCollectionExtensions
                 UseCookies = false,
                 PooledConnectionLifetime = TimeSpan.FromMinutes(10)
             })
-            .AddTypedClient((http, _) => new ManticoreClient(http, options, preconfigured: true));
+            .AddTypedClient<ManticoreClient>((http, _) => new ManticoreClient(http, options, preconfigured: true));
+
+        services.AddTransient<IManticoreClient>(sp => sp.GetRequiredService<ManticoreClient>());
+        return builder;
     }
 }
