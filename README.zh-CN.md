@@ -65,8 +65,6 @@ dotnet add package ManticoreSearch.Net --prerelease
 dotnet add reference path/to/src/ManticoreSearch.Net/ManticoreSearch.Net.csproj
 ```
 
-包版本与元数据集中在 `Directory.Build.props`（当前为 `1.0.0-preview.1`），依赖包版本由 `Directory.Packages.props` 统一管理。
-
 ## 快速开始
 
 先在本地启动 Manticore：
@@ -447,7 +445,7 @@ dotnet run --project samples/ManticoreSearch.Net.WebApi.Sample
 dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0-preview.5.nupkg` 和 `.snupkg`。控制台 Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
+`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0.nupkg` 和 `.snupkg`。控制台 Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
 
 `samples/ManticoreSearch.Net.WebApi.Sample` 是最小 ASP.NET Core Web API，使用 `AddManticore` 并注入 `IManticoreClient`。启动时幂等初始化 `webapi_movies` 表，提供 `GET /health`、`GET /movies/{id}`、`GET /search?q=&limit=&year=`、`POST /movies`、`PATCH /movies/{id}` 与 `DELETE /movies/{id}`。`dotnet run` 默认监听 `http://127.0.0.1:5188`；同目录的 `ManticoreSearch.Net.WebApi.Sample.http` 已备好所有端点的可直接发送请求（Visual Studio / VS Code REST Client / JetBrains HTTP Client）。
 
