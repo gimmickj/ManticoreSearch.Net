@@ -88,6 +88,9 @@ public sealed class ManticoreTable<T>(IManticoreClient client, string name) : IM
         ManticoreSearchQuery? options = null, CancellationToken ct = default)
         => client.Search.SearchAsync<T>(Name, query, options, ct);
 
+    public Task<ManticoreResultSet<T>> SearchAsync(ManticoreSearchQuery options, CancellationToken ct = default)
+        => client.Search.SearchAsync<T>(Name, options, ct);
+
     public Task<ManticoreResultSet<T>> SearchAsync(string query,
         ManticoreSqlQuery sqlQuery, CancellationToken ct = default)
         => client.Search.SearchAsync<T>(Name, query, sqlQuery, ct);

@@ -35,7 +35,7 @@
 | Area | What is covered |
 |---|---|
 | **Search (SQL)** | `SearchAsync(query, ManticoreSqlQuery)` — string `Filter`, `Sort`, `Limit`, `Offset`, `Highlight`, `Select`, `MaxMatches`, `Extra`, compiled to official Manticore SQL |
-| **Search (JSON)** | `SearchAsync(query, ManticoreSearchQuery)` — `query_string`, `RawQuery`, `sort`, `highlight`, `knn`, `rrf`, `hybrid`, `chat`, `join`, `aggs`, `script_fields`, `expressions`, `_source`, `profile` |
+| **Search (JSON)** | `SearchAsync(query, ManticoreSearchQuery)` or `SearchAsync(ManticoreSearchQuery)` — `query_string`, `RawQuery`, `sort`, `highlight`, `knn`, `rrf`, `hybrid`, `chat`, `join`, `aggs`, `script_fields`, `expressions`, `_source`, `profile` |
 | **Documents** | `Add`, `Replace`, `Update`, `PartialReplace`, `Delete`, `GetById`, `GetByIds`, `UpdateByQuery`, `DeleteByIds`, `DeleteByQuery`, `AddRange`, `ReplaceRange`, `StreamBulk` |
 | **Tables** | `CreateTableAsync<T>` with model-inferred columns, `Describe`, `Status`, `Settings`, `AlterAddColumn`, `AlterDropColumn`, `Optimize`, `FlushRamChunk`, `FlushRtTable`, `Truncate`, `Import`, `Drop` |
 | **Server** | `Admin`, `Nodes`, `Cluster`, `Pq`, `Utility` facades mirroring the official PHP SDK |
@@ -200,7 +200,7 @@ ORDER BY _year DESC LIMIT 0,10
 
 ### JSON-style search (full /search features)
 
-Use `ManticoreSearchQuery` for the complete Manticore `/search` JSON API. The body mirrors the server schema 1:1.
+Use `ManticoreSearchQuery` for the complete Manticore `/search` JSON API. The body mirrors the server schema 1:1. Pass the text as the first argument when you want a `query_string` search; use the single-parameter `SearchAsync(ManticoreSearchQuery)` overload when the query comes from `RawQuery`, `Hybrid`, `Chat`, `Knn` or `Query` on the options object (no empty `""` placeholder needed).
 
 ```csharp
 var result = await movies.SearchAsync("space team", new ManticoreSearchQuery
@@ -211,8 +211,15 @@ var result = await movies.SearchAsync("space team", new ManticoreSearchQuery
     HighlightSettings = new { pre_tags = "<em>", post_tags = "</em>" }
 });
 
+// Equivalent: query text inside the options object
+var same = await movies.SearchAsync(new ManticoreSearchQuery("space team")
+{
+    Sort  = ["_year:desc"],
+    Limit = 10
+});
+
 // Filtered query with raw official JSON query node
-var filtered = await movies.SearchAsync("", new ManticoreSearchQuery
+var filtered = await movies.SearchAsync(new ManticoreSearchQuery
 {
     RawQuery = new { @bool = new { must = new object[] {
         new { query_string = "space team" },
@@ -248,13 +255,13 @@ var vector = await movies.SearchAsync("find similar", new ManticoreSearchQuery
     Profile = true
 });
 
-// Hybrid, chat and other JSON nodes
-var hybrid = await movies.SearchAsync("vector text", new ManticoreSearchQuery
+// Hybrid, chat and other JSON nodes (no separate query argument)
+var hybrid = await movies.SearchAsync(new ManticoreSearchQuery
 {
     Hybrid = new HybridQuery("vector text", "embedding")
 });
 
-var chat = await movies.SearchAsync("", new ManticoreSearchQuery
+var chat = await movies.SearchAsync(new ManticoreSearchQuery
 {
     Chat = new ChatQuery("summarize", "docs", "my-model")
 });

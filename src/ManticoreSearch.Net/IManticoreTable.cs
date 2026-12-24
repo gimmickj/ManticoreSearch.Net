@@ -36,6 +36,7 @@ public interface IManticoreTable<T>
     Task<ManticoreResultSet<T>> GetByIdsAsync(IEnumerable<long> ids, CancellationToken ct = default);
     Task<ManticoreResultSet<T>> SearchAsync(string query,
         ManticoreSearchQuery? options = null, CancellationToken ct = default);
+    Task<ManticoreResultSet<T>> SearchAsync(ManticoreSearchQuery options, CancellationToken ct = default);
     Task<ManticoreResultSet<T>> SearchAsync(string query,
         ManticoreSqlQuery sqlQuery, CancellationToken ct = default);
 }

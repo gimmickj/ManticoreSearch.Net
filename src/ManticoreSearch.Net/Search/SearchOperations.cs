@@ -10,17 +10,25 @@ public sealed class SearchOperations : ISearchOperations
     internal IManticoreTransport Transport { get; }
     internal SearchOperations(IManticoreTransport transport) => Transport = transport;
 
-    public async Task<ManticoreResultSet<T>> SearchAsync<T>(string table, string query,
+    public async Task<ManticoreResultSet<T>> SearchAsync<T>(string table, string? query,
         ManticoreSearchQuery? options = null, CancellationToken ct = default)
     {
         using var doc = await SearchRawAsync(table, query, options, ct);
         return ManticoreResultSet<T>.Parse(doc.RootElement, ManticoreClient.JsonOptions);
     }
 
-    public Task<JsonDocument> SearchRawAsync(string table, string query,
+    public Task<ManticoreResultSet<T>> SearchAsync<T>(string table, ManticoreSearchQuery options,
+        CancellationToken ct = default)
+        => SearchAsync<T>(table, null, options, ct);
+
+    public Task<JsonDocument> SearchRawAsync(string table, string? query,
         ManticoreSearchQuery? options = null, CancellationToken ct = default)
         => Transport.SendAsync(HttpMethod.Post, "/search",
             QueryCompiler.BuildBody(table, query, options), ct: ct);
+
+    public Task<JsonDocument> SearchRawAsync(string table, ManticoreSearchQuery options,
+        CancellationToken ct = default)
+        => SearchRawAsync(table, null, options, ct);
 
     public async Task<ManticoreResultSet<T>> SearchAsync<T>(string table, string query,
         ManticoreSqlQuery sqlQuery, CancellationToken ct = default)

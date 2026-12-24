@@ -134,6 +134,46 @@ public sealed class ManticoreSearchQueryTests
         Assert.Equal("SELECT * FROM `docs` WHERE MATCH('it\\'s \\\\me')", handler.Calls[^1].Body);
     }
 
+    [Fact]
+    public async Task QueryOnlyOverload_UsesQueryFromOptions()
+    {
+        var (client, handler) = Create();
+        using var doc = await client.Search.SearchRawAsync("docs", new ManticoreSearchQuery("space team")
+        {
+            Limit = 5
+        });
+        var root = JsonDocument.Parse(handler.Calls[^1].Body!).RootElement;
+
+        Assert.Contains(root.GetProperty("query").GetProperty("bool").GetProperty("must").EnumerateArray(),
+            e => e.TryGetProperty("query_string", out var q) && q.GetString() == "space team");
+        Assert.Equal(5, root.GetProperty("limit").GetInt32());
+    }
+
+    [Fact]
+    public async Task QueryOnlyOverload_CompilesHybridAndChatViaTableFacade()
+    {
+        var (client, handler) = Create(HitsJson);
+        var table = client.GetTable<Item>("docs");
+
+        var hybrid = await table.SearchAsync(new ManticoreSearchQuery
+        {
+            Hybrid = new HybridQuery("vector text", "embedding")
+        });
+        using var hybridBody = JsonDocument.Parse(handler.Calls[^1].Body!);
+        Assert.Equal("/search", handler.Calls[^1].Path);
+        Assert.Equal("vector text", hybridBody.RootElement.GetProperty("hybrid").GetProperty("query").GetString());
+        Assert.Equal(1, hybrid.Total);
+
+        await table.SearchAsync(new ManticoreSearchQuery
+        {
+            Chat = new ChatQuery("summarize", "docs", "my-model")
+        });
+        using var chatBody = JsonDocument.Parse(handler.Calls[^1].Body!);
+        Assert.False(chatBody.RootElement.TryGetProperty("table", out _));
+        Assert.False(chatBody.RootElement.TryGetProperty("query", out _));
+        Assert.Equal("my-model", chatBody.RootElement.GetProperty("chat").GetProperty("model_name").GetString());
+    }
+
     public sealed record Item(
         [property: JsonPropertyName("id")] long Id,
         [property: JsonPropertyName("title")] string Title);

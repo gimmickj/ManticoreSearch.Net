@@ -35,7 +35,7 @@
 | 领域 | 覆盖范围 |
 |---|---|
 | **搜索（SQL）** | `SearchAsync(query, ManticoreSqlQuery)` — 字符串 `Filter`、`Sort`、`Limit`、`Offset`、`Highlight`、`Select`、`MaxMatches`、`Extra`，编译为官方 Manticore SQL |
-| **搜索（JSON）** | `SearchAsync(query, ManticoreSearchQuery)` — `query_string`、`RawQuery`、`sort`、`highlight`、`knn`、`rrf`、`hybrid`、`chat`、`join`、`aggs`、`script_fields`、`expressions`、`_source`、`profile` |
+| **搜索（JSON）** | `SearchAsync(query, ManticoreSearchQuery)` 或 `SearchAsync(ManticoreSearchQuery)` — `query_string`、`RawQuery`、`sort`、`highlight`、`knn`、`rrf`、`hybrid`、`chat`、`join`、`aggs`、`script_fields`、`expressions`、`_source`、`profile` |
 | **文档** | `Add`、`Replace`、`Update`、`PartialReplace`、`Delete`、`GetById`、`GetByIds`、`UpdateByQuery`、`DeleteByIds`、`DeleteByQuery`、`AddRange`、`ReplaceRange`、`StreamBulk` |
 | **表** | `CreateTableAsync<T>`（按模型推断列）、`Describe`、`Status`、`Settings`、`AlterAddColumn`、`AlterDropColumn`、`Optimize`、`FlushRamChunk`、`FlushRtTable`、`Truncate`、`Import`、`Drop` |
 | **服务器** | `Admin`、`Nodes`、`Cluster`、`Pq`、`Utility` 门面，对齐官方 PHP SDK |
@@ -200,7 +200,7 @@ ORDER BY _year DESC LIMIT 0,10
 
 ### JSON 风格搜索（完整 /search 能力）
 
-需要完整的 Manticore `/search` JSON API 时，用 `ManticoreSearchQuery`，请求体与服务端结构 1:1 对齐。
+需要完整的 Manticore `/search` JSON API 时，用 `ManticoreSearchQuery`，请求体与服务端结构 1:1 对齐。想搜文本时把查询词作为第一个参数传入；当查询来自参数对象上的 `RawQuery`、`Hybrid`、`Chat`、`Knn` 或 `Query` 时，用单参数重载 `SearchAsync(ManticoreSearchQuery)`，不再需要传 `""` 占位。
 
 ```csharp
 var result = await movies.SearchAsync("space team", new ManticoreSearchQuery
@@ -211,8 +211,15 @@ var result = await movies.SearchAsync("space team", new ManticoreSearchQuery
     HighlightSettings = new { pre_tags = "<em>", post_tags = "</em>" }
 });
 
+// 等价写法：查询词放在参数对象里
+var same = await movies.SearchAsync(new ManticoreSearchQuery("space team")
+{
+    Sort  = ["_year:desc"],
+    Limit = 10
+});
+
 // 用官方原始 JSON query 节点做条件过滤
-var filtered = await movies.SearchAsync("", new ManticoreSearchQuery
+var filtered = await movies.SearchAsync(new ManticoreSearchQuery
 {
     RawQuery = new { @bool = new { must = new object[] {
         new { query_string = "space team" },
@@ -248,13 +255,13 @@ var vector = await movies.SearchAsync("find similar", new ManticoreSearchQuery
     Profile = true
 });
 
-// Hybrid、Chat 及其他 JSON 节点
-var hybrid = await movies.SearchAsync("vector text", new ManticoreSearchQuery
+// Hybrid、Chat 及其他 JSON 节点（无需单独的查询词参数）
+var hybrid = await movies.SearchAsync(new ManticoreSearchQuery
 {
     Hybrid = new HybridQuery("vector text", "embedding")
 });
 
-var chat = await movies.SearchAsync("", new ManticoreSearchQuery
+var chat = await movies.SearchAsync(new ManticoreSearchQuery
 {
     Chat = new ChatQuery("summarize", "docs", "my-model")
 });
