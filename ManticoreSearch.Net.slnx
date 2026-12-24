@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/ManticoreSearch.Net.Sample/ManticoreSearch.Net.Sample.csproj" />
+  </Folder>
   <Folder Name="/Solution Items/">
     <File Path=".editorconfig" />
     <File Path="Directory.Build.props" />
@@ -10,7 +13,6 @@
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/ManticoreSearch.Net/ManticoreSearch.Net.csproj" />
-    <Project Path="src/ManticoreSearch.Net.Sample/ManticoreSearch.Net.Sample.csproj" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/ManticoreSearch.Net.Tests/ManticoreSearch.Net.Tests.csproj" />
