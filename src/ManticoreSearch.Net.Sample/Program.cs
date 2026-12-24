@@ -1,7 +1,17 @@
 using Manticore;
 using Manticore.Search;
 
-await using var client = new ManticoreClient("http://127.0.0.1:9308");
+// Optional auth: set MANTICORE_URL / MANTICORE_API_KEY in the environment.
+// "user:password" sends HTTP Basic; any other value sends Authorization: Bearer <token>.
+var url = Environment.GetEnvironmentVariable("MANTICORE_URL") ?? "http://127.0.0.1:9308";
+var apiKey = Environment.GetEnvironmentVariable("MANTICORE_API_KEY");
+
+await using var client = new ManticoreClient(new ManticoreOptions
+{
+    Url    = url,
+    ApiKey = string.IsNullOrWhiteSpace(apiKey) ? null : apiKey
+});
+
 
 Console.WriteLine($"Health => {await client.HealthCheckAsync()} / Version => {await client.Admin.GetVersionAsync()}");
 

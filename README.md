@@ -19,6 +19,9 @@
 - [Installation](#installation)
 - [Quick Start](#quick-start)
 - [Client Setup](#client-setup)
+  - [Pure client (no DI required)](#pure-client-no-di-required)
+  - [Optional dependency injection](#optional-dependency-injection)
+  - [Authentication](#authentication)
 - [Search](#search)
   - [SQL-style search (string Filter)](#sql-style-search-string-filter)
   - [JSON-style search (full /search features)](#json-style-search-full-search-features)
@@ -158,6 +161,14 @@ public sealed class SearchService(IManticoreClient client)
 ```
 
 You may also pass your own `HttpClient` to `new ManticoreClient(httpClient, options)` when using `IHttpClientFactory` directly.
+
+### Authentication
+
+Manticore's HTTP API has no authentication by default (`auth = 0`). With `auth = 1`, set `ManticoreOptions.ApiKey` to `"user:password"` (HTTP Basic) or a Bearer token from `POST /token`. The sample reads `MANTICORE_URL` and `MANTICORE_API_KEY` from the environment and requires an account with table/DDL permissions:
+
+```bash
+MANTICORE_API_KEY='admin:strong-password' dotnet run --project src/ManticoreSearch.Net.Sample
+```
 
 ## Search
 

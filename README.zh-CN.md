@@ -19,6 +19,9 @@
 - [安装](#安装)
 - [快速开始](#快速开始)
 - [客户端配置](#客户端配置)
+  - [纯客户端（无需 DI）](#纯客户端无需-di)
+  - [可选依赖注入](#可选依赖注入)
+  - [认证](#认证)
 - [搜索](#搜索)
   - [SQL 风格搜索（字符串 Filter）](#sql-风格搜索字符串-filter)
   - [JSON 风格搜索（完整 /search 能力）](#json-风格搜索完整-search-能力)
@@ -158,6 +161,14 @@ public sealed class SearchService(IManticoreClient client)
 ```
 
 如果直接使用 `IHttpClientFactory`，也可以把自建的 `HttpClient` 传给 `new ManticoreClient(httpClient, options)`。
+
+### 认证
+
+Manticore 的 HTTP API 默认不启用认证（`auth = 0`）。开启 `auth = 1` 后，把 `ManticoreOptions.ApiKey` 设为 `"user:password"`（HTTP Basic）或 `POST /token` 签发的 Bearer token。Sample 从环境变量读取 `MANTICORE_URL` 与 `MANTICORE_API_KEY`，运行它需要具有建表/DDL 权限的账号：
+
+```bash
+MANTICORE_API_KEY='admin:strong-password' dotnet run --project src/ManticoreSearch.Net.Sample
+```
 
 ## 搜索
 
