@@ -420,7 +420,6 @@ bool healthy = await client.HealthCheckAsync();
 - **两条入口，两个官方端点。** 字符串条件从不在客户端解析：交给 `/sql`，由 Manticore 自己的 SQL 解析器处理；高级 JSON 能力走 `/search`，使用结构化参数或 `RawQuery`。
 - **不做表达式树。** 刻意不提供 `Filter(x => x.Year >= 2000)`；映射到 Manticore 的 JSON 查询树只会增加复杂度，不会带来清晰度。
 - **不做节点池、自动 503/504 重试或日志框架。** 传输与重试策略交给 `HttpClient` / `IHttpClientFactory`，让客户端保持可预测且精简。
-- **不拆分独立的 Models 程序集。** 模型特性和结果类型都放在同一个包的 `Manticore.Models` 命名空间下。
 - **纯客户端优先，DI 可选。** `new ManticoreClient(url)` 不需要服务容器；`AddManticore` 只是便利层，而非必需。
 
 ## 构建与测试

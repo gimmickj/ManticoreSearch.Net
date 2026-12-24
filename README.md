@@ -420,7 +420,6 @@ The base exception exposes `StatusCode`, `Error` (the raw JSON `error` field), `
 - **Two APIs, two official endpoints.** String conditions are never parsed on the client: they go to `/sql` where Manticore's own SQL parser handles them. Advanced JSON capabilities go to `/search` with structured parameters or `RawQuery`.
 - **No expression trees.** `Filter(x => x.Year >= 2000)` is deliberately absent; the mapping to Manticore's JSON query tree adds complexity without clarity.
 - **No node pool, automatic 503/504 retries, or logging framework.** Transport and retry policy are left to `HttpClient` / `IHttpClientFactory` so the client stays predictable and small.
-- **No separate Models assembly.** Model attributes and result types live in the same package under `Manticore.Models`.
 - **Pure client first, DI optional.** `new ManticoreClient(url)` needs no service container; `AddManticore` is a convenience layer, not a requirement.
 
 ## Build & Test
