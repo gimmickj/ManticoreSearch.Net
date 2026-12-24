@@ -392,7 +392,7 @@ Operations returning `JsonDocument` give you the raw Manticore response without 
 using var rows = await client.SqlRawAsync("SELECT COUNT(*) AS n FROM sdk_movies");
 
 // Any HTTP JSON endpoint not covered by a facade
-using var custom = await client.RawAsync(HttpMethod.Post, "/json/autocomplete", new { table = "movies", query = "spa" });
+using var custom = await client.RawAsync(HttpMethod.Post, "/autocomplete", new { table = "movies", query = "spa" });
 
 // Health check (SELECT 1)
 bool healthy = await client.HealthCheckAsync();

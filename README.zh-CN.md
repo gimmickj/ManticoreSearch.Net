@@ -392,7 +392,7 @@ public sealed record Article(
 using var rows = await client.SqlRawAsync("SELECT COUNT(*) AS n FROM sdk_movies");
 
 // 门面未覆盖的任意 HTTP JSON 接口
-using var custom = await client.RawAsync(HttpMethod.Post, "/json/autocomplete", new { table = "movies", query = "spa" });
+using var custom = await client.RawAsync(HttpMethod.Post, "/autocomplete", new { table = "movies", query = "spa" });
 
 // 健康检查（SELECT 1）
 bool healthy = await client.HealthCheckAsync();
