@@ -289,7 +289,7 @@ public sealed class ManticoreResultSet<T>
 {
     long Total; string TotalRelation; long Took; bool TimedOut;
     IReadOnlyList<ManticoreHit<T>> Hits;
-    JsonElement Facets; JsonElement Aggregations;
+    JsonElement Facets; JsonElement Aggregations; JsonElement Profile;
 }
 
 public sealed record ManticoreHit<T>(
@@ -428,7 +428,7 @@ dotnet run --project samples/ManticoreSearch.Net.Sample
 dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.4.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
+`dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.5.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
 
 ## License
 

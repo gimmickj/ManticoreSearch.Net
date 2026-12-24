@@ -11,6 +11,7 @@ public sealed class ManticoreResultSet<T>
     public IReadOnlyList<ManticoreHit<T>> Hits { get; init; } = [];
     public JsonElement Facets { get; init; }
     public JsonElement Aggregations { get; init; }
+    public JsonElement Profile { get; init; }
 
     public static ManticoreResultSet<T> Parse(JsonElement root) => Parse(root, ManticoreClient.JsonOptions);
 
@@ -78,7 +79,8 @@ public sealed class ManticoreResultSet<T>
             TimedOut = root.TryGetProperty("timed_out", out var timedOut) && timedOut.GetBoolean(),
             Hits = hits,
             Facets = root.TryGetProperty("facets", out var f) ? f.Clone() : default,
-            Aggregations = root.TryGetProperty("aggregations", out var a) ? a.Clone() : default
+            Aggregations = root.TryGetProperty("aggregations", out var a) ? a.Clone() : default,
+            Profile = root.TryGetProperty("profile", out var p) ? p.Clone() : default
         };
     }
 }

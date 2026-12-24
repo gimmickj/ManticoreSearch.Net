@@ -289,7 +289,7 @@ public sealed class ManticoreResultSet<T>
 {
     long Total; string TotalRelation; long Took; bool TimedOut;
     IReadOnlyList<ManticoreHit<T>> Hits;
-    JsonElement Facets; JsonElement Aggregations;
+    JsonElement Facets; JsonElement Aggregations; JsonElement Profile;
 }
 
 public sealed record ManticoreHit<T>(
@@ -428,7 +428,7 @@ dotnet run --project samples/ManticoreSearch.Net.Sample
 dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 ```
 
-`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0-preview.4.nupkg` 和 `.snupkg`。Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
+`dotnet pack` 会生成包含 `net10.0` 与 `net11.0` 程序集的 `ManticoreSearch.Net.1.0.0-preview.5.nupkg` 和 `.snupkg`。Sample 连接 `http://127.0.0.1:9308`，创建并删除临时表 `sdk_movies`，并演示两条搜索入口。
 
 ## 许可证
 

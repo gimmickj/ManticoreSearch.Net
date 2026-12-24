@@ -200,6 +200,24 @@ public sealed class FacadesAndAdvancedTests
         Assert.Equal("ok", result.Hits[0].Source.Title);
     }
 
+    [Fact]
+    public void ResultSet_ParsesProfileAndAggregations()
+    {
+        var json = """
+            {
+              "took": 1,
+              "hits": {"total": {"value": 1}, "hits": [{"_id": 1, "_score": 1.0, "_source": {"id": 1, "title": "ok"}}]},
+              "aggregations": {"by_color": {"buckets": [{"key": "Black", "doc_count": 1}]}},
+              "profile": {"query": {"time": "0.001"}}
+            }
+            """;
+        using var doc = JsonDocument.Parse(json);
+        var result = ManticoreResultSet<Item>.Parse(doc.RootElement);
+
+        Assert.Equal("Black", result.Aggregations.GetProperty("by_color").GetProperty("buckets")[0].GetProperty("key").GetString());
+        Assert.Equal("0.001", result.Profile.GetProperty("query").GetProperty("time").GetString());
+    }
+
     public sealed record Item(
         [property: System.Text.Json.Serialization.JsonPropertyName("id")] long Id,
         [property: System.Text.Json.Serialization.JsonPropertyName("title")] string Title);
