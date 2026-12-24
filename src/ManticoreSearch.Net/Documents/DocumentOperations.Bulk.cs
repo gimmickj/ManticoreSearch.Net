@@ -7,18 +7,20 @@ namespace Manticore.Documents;
 
 public sealed partial class DocumentOperations
 {
-    public Task<long> AddRangeAsync<T>(string table, IEnumerable<T> documents, CancellationToken ct = default)
-        => StreamBulkAsync(table, ToAsyncEnumerable(documents, ct), ct: ct);
+    public Task<long> AddRangeAsync<T>(string table, IEnumerable<T> documents,
+        string? cluster = null, CancellationToken ct = default)
+        => StreamBulkAsync(table, ToAsyncEnumerable(documents, ct), cluster: cluster, ct: ct);
 
     public Task<long> StreamBulkAsync<T>(string table, IAsyncEnumerable<T> documents,
-        int batchSize = 100, CancellationToken ct = default)
-        => StreamBulkInternalAsync(table, documents, "insert", batchSize, ct);
+        int batchSize = 100, string? cluster = null, CancellationToken ct = default)
+        => StreamBulkInternalAsync(table, documents, "insert", batchSize, cluster, ct);
 
-    public Task<long> ReplaceRangeAsync<T>(string table, IEnumerable<T> documents, CancellationToken ct = default)
-        => StreamBulkInternalAsync(table, ToAsyncEnumerable(documents, ct), "replace", 100, ct);
+    public Task<long> ReplaceRangeAsync<T>(string table, IEnumerable<T> documents,
+        string? cluster = null, CancellationToken ct = default)
+        => StreamBulkInternalAsync(table, ToAsyncEnumerable(documents, ct), "replace", 100, cluster, ct);
 
     private async Task<long> StreamBulkInternalAsync<T>(string table, IAsyncEnumerable<T> documents,
-        string action, int batchSize, CancellationToken ct)
+        string action, int batchSize, string? cluster, CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(table);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(batchSize);
@@ -30,7 +32,9 @@ public sealed partial class DocumentOperations
         await foreach (var document in documents.WithCancellation(ct))
         {
             var (id, fields) = DocumentMapping.ExtractDocument(document!);
-            var payload = new Dictionary<string, object> { ["table"] = table, ["id"] = id, ["doc"] = fields };
+            var payload = Payload(table, cluster);
+            payload["id"] = id;
+            payload["doc"] = fields;
             var line = JsonSerializer.Serialize(
                 new Dictionary<string, object> { [action] = payload }, ManticoreClient.JsonOptions);
             sb.Append(line).Append('\n');

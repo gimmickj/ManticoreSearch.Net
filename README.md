@@ -24,6 +24,8 @@
   - [JSON-style search (full /search features)](#json-style-search-full-search-features)
   - [Results](#results)
 - [Documents](#documents)
+  - [Replication cluster](#replication-cluster)
+  - [Model mapping](#model-mapping)
 - [Tables & Server Administration](#tables--server-administration)
 - [Escape Hatches & Error Handling](#escape-hatches--error-handling)
 - [Design Decisions](#design-decisions)
@@ -36,7 +38,7 @@
 |---|---|
 | **Search (SQL)** | `SearchAsync(query, ManticoreSqlQuery)` — string `Filter`, `Sort`, `Limit`, `Offset`, `Highlight`, `Select`, `MaxMatches`, `Extra`, compiled to official Manticore SQL |
 | **Search (JSON)** | `SearchAsync(query, ManticoreSearchQuery)` or `SearchAsync(ManticoreSearchQuery)` — `query_string`, `RawQuery`, `sort`, `highlight`, `knn`, `rrf`, `hybrid`, `chat`, `join`, `aggs`, `script_fields`, `expressions`, `_source`, `profile` |
-| **Documents** | `Add`, `Replace`, `Update`, `PartialReplace`, `Delete`, `GetById`, `GetByIds`, `UpdateByQuery`, `DeleteByIds`, `DeleteByQuery`, `AddRange`, `ReplaceRange`, `StreamBulk` |
+| **Documents** | `Add`, `Replace`, `Update`, `PartialReplace`, `Delete`, `GetById`, `GetByIds`, `UpdateByQuery`, `DeleteByIds`, `DeleteByQuery`, `AddRange`, `ReplaceRange`, `StreamBulk`; optional `cluster` on writes for replicated tables |
 | **Tables** | `CreateTableAsync<T>` with model-inferred columns, `Describe`, `Status`, `Settings`, `AlterAddColumn`, `AlterDropColumn`, `Optimize`, `FlushRamChunk`, `FlushRtTable`, `Truncate`, `Import`, `Drop` |
 | **Server** | `Admin`, `Nodes`, `Cluster`, `Pq`, `Utility` facades mirroring the official PHP SDK |
 | **Transport** | HTTP/2, gzip/deflate decompression, `Retry-After`, structured exceptions, HTTP 200 with `"error"` detection |
@@ -311,6 +313,28 @@ var many = await movies.GetByIdsAsync([1, 2]);
 ```
 
 All document operations are also available on `client.Documents` with an explicit `table` argument.
+
+### Replication cluster
+
+For replicated tables, Manticore requires a `cluster` field alongside `table` in JSON write bodies. Bind it once on the table facade (matching the official PHP SDK's `$table->setCluster(...)`):
+
+```csharp
+var movies = client.GetTable<Movie>("sdk_movies", "testcluster");
+await movies.AddAsync(new Movie(1, "Interstellar", 2014, 8.5)); // { "table": "sdk_movies", "cluster": "testcluster", ... }
+await movies.UpdateAsync(1, new { rating = 9.0 });
+await movies.DeleteAsync(1);
+```
+
+Or pass `cluster` explicitly on `client.Documents` — `AddRangeAsync`, `ReplaceRangeAsync` and `StreamBulkAsync` add it to every NDJSON line. `AddRangeAsync` on the table facade also works with clustered tables:
+
+```csharp
+await client.Documents.AddAsync("sdk_movies", new Movie(1, "Interstellar", 2014, 8.5),
+    cluster: "testcluster");
+```
+
+Reads (`SearchAsync`, `GetByIdAsync`, `GetByIdsAsync`) and `client.Cluster.*` do not need `cluster`. Two write operations explicitly reject clustered tables, matching the official PHP SDK: `PartialReplaceAsync` (`/{table}/_update/{id}`) does not accept `cluster` — use `UpdateAsync`; `StreamBulkAsync` on a clustered table throws `NotSupportedException` (indexer-assisted bulk restriction) — use `AddRangeAsync`.
+
+The SDK targets a single `ManticoreOptions.Url` with no node pool or failover: put a load balancer or VIP in front of the HTTP port for high availability. With authentication enabled, all nodes must share a byte-identical `auth.json` so Bearer tokens issued on one node are accepted by the others.
 
 ### Model mapping
 

@@ -24,6 +24,8 @@
   - [JSON 风格搜索（完整 /search 能力）](#json-风格搜索完整-search-能力)
   - [结果](#结果)
 - [文档](#文档)
+  - [复制集群](#复制集群)
+  - [模型映射](#模型映射)
 - [表与服务器管理](#表与服务器管理)
 - [逃生舱与错误处理](#逃生舱与错误处理)
 - [设计取舍](#设计取舍)
@@ -36,7 +38,7 @@
 |---|---|
 | **搜索（SQL）** | `SearchAsync(query, ManticoreSqlQuery)` — 字符串 `Filter`、`Sort`、`Limit`、`Offset`、`Highlight`、`Select`、`MaxMatches`、`Extra`，编译为官方 Manticore SQL |
 | **搜索（JSON）** | `SearchAsync(query, ManticoreSearchQuery)` 或 `SearchAsync(ManticoreSearchQuery)` — `query_string`、`RawQuery`、`sort`、`highlight`、`knn`、`rrf`、`hybrid`、`chat`、`join`、`aggs`、`script_fields`、`expressions`、`_source`、`profile` |
-| **文档** | `Add`、`Replace`、`Update`、`PartialReplace`、`Delete`、`GetById`、`GetByIds`、`UpdateByQuery`、`DeleteByIds`、`DeleteByQuery`、`AddRange`、`ReplaceRange`、`StreamBulk` |
+| **文档** | `Add`、`Replace`、`Update`、`PartialReplace`、`Delete`、`GetById`、`GetByIds`、`UpdateByQuery`、`DeleteByIds`、`DeleteByQuery`、`AddRange`、`ReplaceRange`、`StreamBulk`；写操作支持可选 `cluster`（复制集群） |
 | **表** | `CreateTableAsync<T>`（按模型推断列）、`Describe`、`Status`、`Settings`、`AlterAddColumn`、`AlterDropColumn`、`Optimize`、`FlushRamChunk`、`FlushRtTable`、`Truncate`、`Import`、`Drop` |
 | **服务器** | `Admin`、`Nodes`、`Cluster`、`Pq`、`Utility` 门面，对齐官方 PHP SDK |
 | **传输** | HTTP/2、gzip/deflate 解压、`Retry-After`、结构化异常、识别「HTTP 200 但 body 带 `"error"`」 |
@@ -311,6 +313,28 @@ var many = await movies.GetByIdsAsync([1, 2]);
 ```
 
 所有文档操作在 `client.Documents` 上同样可用，只需显式传入 `table` 参数。
+
+### 复制集群
+
+写入复制表时，Manticore 要求 JSON 请求体同时带 `cluster` 与 `table`。可在表门面上一次性绑定（与官方 PHP SDK 的 `$table->setCluster(...)` 一致）：
+
+```csharp
+var movies = client.GetTable<Movie>("sdk_movies", "testcluster");
+await movies.AddAsync(new Movie(1, "Interstellar", 2014, 8.5)); // { "table": "sdk_movies", "cluster": "testcluster", ... }
+await movies.UpdateAsync(1, new { rating = 9.0 });
+await movies.DeleteAsync(1);
+```
+
+也可以在 `client.Documents` 上显式传 `cluster`；`AddRangeAsync`、`ReplaceRangeAsync` 和 `StreamBulkAsync` 会给每一行 NDJSON 都加上该字段。表门面上的 `AddRangeAsync` 同样可用于复制表：
+
+```csharp
+await client.Documents.AddAsync("sdk_movies", new Movie(1, "Interstellar", 2014, 8.5),
+    cluster: "testcluster");
+```
+
+读操作（`SearchAsync`、`GetByIdAsync`、`GetByIdsAsync`）与 `client.Cluster.*` 不需要 `cluster`。与官方 PHP SDK 一致，有两个写操作明确拒绝复制表：`PartialReplaceAsync`（`/{table}/_update/{id}`）不支持 `cluster`，请改用 `UpdateAsync`；对带集群的表门面调用 `StreamBulkAsync` 会抛出 `NotSupportedException`（indexer-assisted bulk 限制），请改用 `AddRangeAsync`。
+
+SDK 只指向单个 `ManticoreOptions.Url`，不做节点池与故障转移：高可用需在 HTTP 端口前挂负载均衡或 VIP。开启认证时，所有节点必须使用字节级一致的 `auth.json`，否则某节点签发的 Bearer token 在其它节点会被拒绝。
 
 ### 模型映射
 

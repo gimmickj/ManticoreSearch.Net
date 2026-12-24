@@ -25,7 +25,9 @@ public interface IManticoreClient : IAsyncDisposable
     IUtilityOperations Utility { get; }
 
     /// <summary>Convenience facade binding all operations to one table name.</summary>
-    IManticoreTable<T> GetTable<T>(string name);
+    /// <param name="name">Table name.</param>
+    /// <param name="cluster">Optional replication cluster name for write operations.</param>
+    IManticoreTable<T> GetTable<T>(string name, string? cluster = null);
 
     /// <summary>Execute raw SQL through <c>/sql?mode=raw</c>.</summary>
     Task<JsonDocument> SqlRawAsync(string sql, CancellationToken ct = default);

@@ -69,7 +69,8 @@ public sealed partial class ManticoreClient : IManticoreClient, IManticoreTransp
     internal ManticoreClient(HttpClient http, ManticoreOptions options, bool preconfigured)
         : this(http, options, ownsHttpClient: false, null, null, preconfigured) { }
 
-    public IManticoreTable<T> GetTable<T>(string name) => new ManticoreTable<T>(this, name);
+    public IManticoreTable<T> GetTable<T>(string name, string? cluster = null)
+        => new ManticoreTable<T>(this, name, cluster);
 
     public Task<JsonDocument> SqlRawAsync(string sql, CancellationToken ct = default)
         => SendAsync(HttpMethod.Post, "/sql?mode=raw", sql, plainText: true, ct: ct);

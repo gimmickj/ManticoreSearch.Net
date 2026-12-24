@@ -8,6 +8,8 @@ namespace Manticore;
 public interface IManticoreTable<T>
 {
     string Name { get; }
+    /// <summary>Replication cluster name attached to write operations, or <c>null</c> for local tables.</summary>
+    string? Cluster { get; }
     Task CreateAsync(bool ifNotExists = true, CancellationToken ct = default);
     Task<JsonDocument> DescribeAsync(CancellationToken ct = default);
     Task<JsonDocument> StatusAsync(string? pattern = null, CancellationToken ct = default);
