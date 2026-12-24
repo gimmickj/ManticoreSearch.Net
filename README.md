@@ -347,7 +347,7 @@ await client.Documents.AddAsync("sdk_movies", new Movie(1, "Interstellar", 2014,
     cluster: "testcluster");
 ```
 
-Reads (`SearchAsync`, `GetByIdAsync`, `GetByIdsAsync`) and `client.Cluster.*` do not need `cluster`. Two write operations explicitly reject clustered tables, matching the official PHP SDK: `PartialReplaceAsync` (`/{table}/_update/{id}`) does not accept `cluster` — use `UpdateAsync`; `StreamBulkAsync` on a clustered table throws `NotSupportedException` (indexer-assisted bulk restriction) — use `AddRangeAsync`.
+Reads (`SearchAsync`, `GetByIdAsync`, `GetByIdsAsync`) and `client.Cluster.*` do not need `cluster`. Two write operations intentionally match the official PHP SDK and do not support replicated tables: `PartialReplaceAsync` (`/{table}/_update/{id}`) has no `cluster` parameter — use `UpdateAsync` (or `GetByIdAsync` + `ReplaceAsync` when changing a full-text field); `StreamBulkAsync` on a clustered table throws `NotSupportedException` (indexer-assisted bulk restriction) — use `AddRangeAsync`. Manticore 32's Buddy plugin does accept a cluster prefix on that path (`POST /{cluster}:{table}/_update/{id}`), but this SDK deliberately does not wrap it to stay consistent with the PHP SDK; use `client.RawAsync` directly if you need it.
 
 The SDK targets a single `ManticoreOptions.Url` with no node pool or failover: put a load balancer or VIP in front of the HTTP port for high availability. With authentication enabled, all nodes must share a byte-identical `auth.json` so Bearer tokens issued on one node are accepted by the others.
 

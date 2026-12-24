@@ -347,7 +347,7 @@ await client.Documents.AddAsync("sdk_movies", new Movie(1, "Interstellar", 2014,
     cluster: "testcluster");
 ```
 
-读操作（`SearchAsync`、`GetByIdAsync`、`GetByIdsAsync`）与 `client.Cluster.*` 不需要 `cluster`。与官方 PHP SDK 一致，有两个写操作明确拒绝复制表：`PartialReplaceAsync`（`/{table}/_update/{id}`）不支持 `cluster`，请改用 `UpdateAsync`；对带集群的表门面调用 `StreamBulkAsync` 会抛出 `NotSupportedException`（indexer-assisted bulk 限制），请改用 `AddRangeAsync`。
+读操作（`SearchAsync`、`GetByIdAsync`、`GetByIdsAsync`）与 `client.Cluster.*` 不需要 `cluster`。与官方 PHP SDK 一致，有两个写操作刻意未支持复制表：`PartialReplaceAsync`（`/{table}/_update/{id}`）不提供 `cluster` 参数，请改用 `UpdateAsync`（修改全文 field 可用 `GetByIdAsync` + `ReplaceAsync`）；对带集群的表门面调用 `StreamBulkAsync` 会抛出 `NotSupportedException`（indexer-assisted bulk 限制），请改用 `AddRangeAsync`。Manticore 32 的 Buddy 插件实际接受路径前缀写法（`POST /{cluster}:{table}/_update/{id}`），但为与官方 PHP SDK 保持一致，本 SDK 未做封装；确有需要可用 `client.RawAsync` 直接调用。
 
 SDK 只指向单个 `ManticoreOptions.Url`，不做节点池与故障转移：高可用需在 HTTP 端口前挂负载均衡或 VIP。开启认证时，所有节点必须使用字节级一致的 `auth.json`，否则某节点签发的 Bearer token 在其它节点会被拒绝。
 
