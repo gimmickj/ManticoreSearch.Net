@@ -7,10 +7,10 @@ using Polly;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddManticore(new ManticoreOptions
+builder.Services.AddManticore(opt =>
 {
-    Url = "http://127.0.0.1:9308",
-    ApiKey = "admin:LocalTest#2026"
+    opt.Url = "http://127.0.0.1:9308";
+    opt.ApiKey = "admin:LocalTest#2026";
 }).AddResilienceHandler("manticore", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
 {
     MaxRetryAttempts = 3,
@@ -20,7 +20,6 @@ builder.Services.AddManticore(new ManticoreOptions
 var app = builder.Build();
 
 const string Table = "webapi_movies";
-
 
 // Idempotent bootstrap: CREATE TABLE IF NOT EXISTS + replace seed rows.
 Movie[] seed =

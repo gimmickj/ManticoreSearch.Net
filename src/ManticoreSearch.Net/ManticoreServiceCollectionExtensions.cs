@@ -5,19 +5,21 @@ namespace Manticore;
 
 public static class ManticoreServiceCollectionExtensions
 {
-    /// <summary>Defaults to <c>http://127.0.0.1:9308</c>.</summary>
-    public static IHttpClientBuilder AddManticore(this IServiceCollection services)
-        => services.AddManticore(new ManticoreOptions());
-
-    public static IHttpClientBuilder AddManticore(this IServiceCollection services, string url)
-        => services.AddManticore(new ManticoreOptions { Url = url });
-
-    public static IHttpClientBuilder AddManticore(this IServiceCollection services,
-        ManticoreOptions options, Action<HttpClient>? configureHttpClient = null)
+    /// <summary>
+    /// Registers <see cref="ManticoreClient"/> and <see cref="IManticoreClient"/> via
+    /// <c>IHttpClientFactory</c>. Defaults to <c>http://127.0.0.1:9308</c> when
+    /// <paramref name="configure"/> is omitted; returns the <see cref="IHttpClientBuilder"/>
+    /// so handlers such as resilience pipelines can be chained.
+    /// </summary>
+    public static IHttpClientBuilder AddManticore(
+        this IServiceCollection services,
+        Action<ManticoreOptions>? configure = null,
+        Action<HttpClient>? configureHttpClient = null)
     {
         ArgumentNullException.ThrowIfNull(services);
-        ArgumentNullException.ThrowIfNull(options);
-        
+
+        var options = new ManticoreOptions();
+        configure?.Invoke(options);
         options.Validate();
 
         services.AddSingleton(options);

@@ -1,22 +1,22 @@
 namespace Manticore;
 
-/// <summary>Immutable configuration for connecting to the Manticore Search HTTP JSON endpoint (port 9308).</summary>
+/// <summary>Configuration for connecting to the Manticore Search HTTP JSON endpoint (port 9308).</summary>
 public sealed class ManticoreOptions
 {
     /// <summary>HTTP JSON endpoint. Default <c>http://127.0.0.1:9308</c>.</summary>
-    public string Url { get; init; } = "http://127.0.0.1:9308";
+    public string Url { get; set; } = "http://127.0.0.1:9308";
 
     /// <summary>Optional Bearer token, or <c>user:password</c> for HTTP Basic auth.</summary>
-    public string? ApiKey { get; init; }
+    public string? ApiKey { get; set; }
 
     /// <summary>Additional headers sent with every request.</summary>
-    public IReadOnlyDictionary<string, string>? DefaultRequestHeaders { get; init; }
+    public IReadOnlyDictionary<string, string>? DefaultRequestHeaders { get; set; }
 
     /// <summary>Per-request timeout. Default 30 seconds.</summary>
-    public TimeSpan Timeout { get; init; } = TimeSpan.FromSeconds(30);
+    public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>Enable gzip/deflate response decompression. Default true.</summary>
-    public bool UseCompression { get; init; } = true;
+    public bool UseCompression { get; set; } = true;
 
     public void Validate()
     {

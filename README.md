@@ -147,10 +147,12 @@ await using var configured = new ManticoreClient(new ManticoreOptions
 ### Optional dependency injection
 
 ```csharp
-services.AddManticore();                                    // http://127.0.0.1:9308
-services.AddManticore("http://127.0.0.1:9308");
-services.AddManticore(new ManticoreOptions { Url = "...", ApiKey = "..." },
-    http => http.Timeout = TimeSpan.FromSeconds(10));
+services.AddManticore();                                    // defaults to http://127.0.0.1:9308
+services.AddManticore(opt =>
+{
+    opt.Url = "http://127.0.0.1:9308";
+    opt.ApiKey = "admin:LocalTest#2026";
+}, http => http.Timeout = TimeSpan.FromSeconds(10));
 
 // Later: inject IManticoreClient (or ManticoreClient)
 public sealed class SearchService(IManticoreClient client)
@@ -166,7 +168,7 @@ public sealed class SearchService(IManticoreClient client)
 using Microsoft.Extensions.Http.Resilience;
 using Polly;
 
-services.AddManticore("http://127.0.0.1:9308")
+services.AddManticore(opt => opt.Url = "http://127.0.0.1:9308")
     .AddResilienceHandler("manticore", pipeline => pipeline.AddRetry(new HttpRetryStrategyOptions
     {
         MaxRetryAttempts = 3,
