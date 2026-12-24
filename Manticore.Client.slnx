@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="global.json" />
+    <File Path="LICENSE" />
+    <File Path="README.md" />
+    <File Path="README.zh-CN.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Manticore.Client/Manticore.Client.csproj" />
+    <Project Path="src/Manticore.Client.Sample/Manticore.Client.Sample.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Manticore.Client.Tests/Manticore.Client.Tests.csproj" />
+  </Folder>
+</Solution>
