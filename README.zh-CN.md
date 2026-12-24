@@ -164,10 +164,10 @@ public sealed class SearchService(IManticoreClient client)
 
 ### 认证
 
-Manticore 的 HTTP API 默认不启用认证（`auth = 0`）。开启 `auth = 1` 后，把 `ManticoreOptions.ApiKey` 设为 `"user:password"`（HTTP Basic）或 `POST /token` 签发的 Bearer token。Sample 从环境变量读取 `MANTICORE_URL` 与 `MANTICORE_API_KEY`，运行它需要具有建表/DDL 权限的账号：
+Manticore 的 HTTP API 默认不启用认证（`auth = 0`）。开启 `auth = 1` 后，把 `ManticoreOptions.ApiKey` 设为 `"user:password"`（HTTP Basic）或 `POST /token` 签发的 Bearer token。Sample 默认直连本地已开启认证的实例（需要建表/DDL 权限账号），连自己的服务时用 `MANTICORE_URL` / `MANTICORE_API_KEY` 覆盖：
 
 ```bash
-MANTICORE_API_KEY='admin:strong-password' dotnet run --project src/ManticoreSearch.Net.Sample
+MANTICORE_API_KEY='admin:strong-password' MANTICORE_URL='https://search.example.com:9443' dotnet run --project src/ManticoreSearch.Net.Sample
 ```
 
 ## 搜索

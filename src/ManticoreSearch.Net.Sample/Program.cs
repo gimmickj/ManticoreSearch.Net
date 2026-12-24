@@ -1,10 +1,10 @@
 using Manticore;
 using Manticore.Search;
 
-// Optional auth: set MANTICORE_URL / MANTICORE_API_KEY in the environment.
+// Local demo defaults; override with MANTICORE_URL / MANTICORE_API_KEY when needed.
 // "user:password" sends HTTP Basic; any other value sends Authorization: Bearer <token>.
 var url = Environment.GetEnvironmentVariable("MANTICORE_URL") ?? "http://127.0.0.1:9308";
-var apiKey = Environment.GetEnvironmentVariable("MANTICORE_API_KEY");
+var apiKey = Environment.GetEnvironmentVariable("MANTICORE_API_KEY") ?? "admin:LocalTest#2026";
 
 await using var client = new ManticoreClient(new ManticoreOptions
 {
