@@ -447,7 +447,7 @@ dotnet pack src/ManticoreSearch.Net/ManticoreSearch.Net.csproj -c Release
 
 `dotnet pack` produces `ManticoreSearch.Net.1.0.0-preview.5.nupkg` and `.snupkg` containing both `net10.0` and `net11.0` assemblies. The console sample connects to `http://127.0.0.1:9308`, creates and drops a temporary `sdk_movies` table, and exercises both search entries.
 
-`samples/ManticoreSearch.Net.WebApi.Sample` is a minimal ASP.NET Core Web API using `AddManticore` + injected `IManticoreClient`. It bootstraps `webapi_movies` idempotently and exposes `GET /health`, `GET /movies/{id}`, `GET /search?q=&limit=&year=`, `POST /movies`, `PATCH /movies/{id}`, and `DELETE /movies/{id}`.
+`samples/ManticoreSearch.Net.WebApi.Sample` is a minimal ASP.NET Core Web API using `AddManticore` + injected `IManticoreClient`. It bootstraps `webapi_movies` idempotently and exposes `GET /health`, `GET /movies/{id}`, `GET /search?q=&limit=&year=`, `POST /movies`, `PATCH /movies/{id}`, and `DELETE /movies/{id}`. `dotnet run` listens on `http://127.0.0.1:5188`; `ManticoreSearch.Net.WebApi.Sample.http` in the same folder has ready-to-send requests for every endpoint (Visual Studio / VS Code REST Client / JetBrains HTTP Client).
 
 ## License
 

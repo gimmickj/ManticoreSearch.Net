@@ -14,15 +14,16 @@ builder.Services.AddManticore(new ManticoreOptions
 var app = builder.Build();
 
 const string Table = "webapi_movies";
-Movie[] seed =
-[
-    new Movie(1, "Interstellar space team", 2014, 8.5),
-    new Movie(2, "Inception", 2010, 8.8),
-    new Movie(3, "Alien", 1979, 8.4),
-    new Movie(4, "Star Trek: Nemesis", 2002, 6.4)
-];
+
 
 // Idempotent bootstrap: CREATE TABLE IF NOT EXISTS + replace seed rows.
+Movie[] seed =
+[
+    new (1, "Interstellar space team", 2014, 8.5),
+    new (2, "Inception", 2010, 8.8),
+    new (3, "Alien", 1979, 8.4),
+    new (4, "Star Trek: Nemesis", 2002, 6.4)
+];
 await using (var scope = app.Services.CreateAsyncScope())
 {
     var table = scope.ServiceProvider.GetRequiredService<IManticoreClient>().GetTable<Movie>(Table);
@@ -44,7 +45,7 @@ app.MapGet("/search", async (IManticoreClient client, string? q, int limit = 10,
 {
     var result = await client.GetTable<Movie>(Table).SearchAsync(q ?? "", new ManticoreSqlQuery
     {
-        Filter = year is null ? null : $"_year >= {year.Value}",
+        Filter = year is not null ? $"_year >= {year.Value}" : null,
         Sort = "_year DESC",
         Limit = Math.Clamp(limit, 1, 100),
         Highlight = true

@@ -1,0 +1,58 @@
+# ManticoreSearch.Net Web API Sample
+# 启动：dotnet run --project samples/ManticoreSearch.Net.WebApi.Sample
+# 默认监听 http://127.0.0.1:5188（Properties/launchSettings.json）
+# 使用 VS 2022 / VS Code REST Client / JetBrains HTTP Client 直接点 Send Request
+# 注意：先运行「7. 新增电影」，后续 PATCH / DELETE 才能取到 @movieId
+
+@host = http://127.0.0.1:5188
+
+### 1. 健康检查
+GET {{host}}/health
+Accept: application/json
+
+### 2. 按 ID 查询（命中）
+GET {{host}}/movies/1
+Accept: application/json
+
+### 3. 按 ID 查询（不存在 => 404）
+GET {{host}}/movies/999
+Accept: application/json
+
+### 4. 全文搜索 + 高亮
+GET {{host}}/search?q=space
+Accept: application/json
+
+### 5. 按年份过滤（无 q）
+GET {{host}}/search?year=2000&limit=5
+Accept: application/json
+
+### 6. 全量列表
+GET {{host}}/search
+Accept: application/json
+
+### 7. 新增电影（命名请求，供下面 PATCH / DELETE 取 id）
+# @name createMovie
+POST {{host}}/movies
+Content-Type: application/json
+
+{
+  "title": "Arrival",
+  "_year": 2016,
+  "rating": 7.9
+}
+
+### 8. 局部更新评分（需先运行第 7 步；属性字段走 /update）
+@movieId = {{createMovie.response.body.$.id}}
+PATCH {{host}}/movies/{{movieId}}
+Content-Type: application/json
+
+{
+  "rating": 8.2
+}
+
+### 9. 删除新增的电影
+DELETE {{host}}/movies/{{movieId}}
+
+### 10. 删除后再查（=> 404）
+GET {{host}}/movies/{{movieId}}
+Accept: application/json
